@@ -27,6 +27,7 @@ class MyWin(QtWidgets.QMainWindow):
         self.ui.pushButton_start.clicked.connect(self.make_iso_func)
         self.ui.pushButton_exit.clicked.connect(self.exit_func)
         self.ui.pushButton_umount.clicked.connect(self.umount_device_func)
+        self.ui.pushButton_start.setEnabled(False)
 
    
     def show_devices_func(self):
@@ -49,7 +50,9 @@ class MyWin(QtWidgets.QMainWindow):
                 self.device += i
         print(self.device)
         self.ui.label1.setText("Attention!")
-        self.ui.label2.setText("The device will be automatically unmounted before the image is created.")       
+        self.ui.label2.setText("The device must be unmounted before an image is created.")
+        self.ui.pushButton_umount.setStyleSheet("background-color: rgb(241, 111, 111); border: 2px solid rgb(192, 28, 40); color: white;")       
+        
 
     
     def make_iso_func(self):
@@ -62,6 +65,7 @@ class MyWin(QtWidgets.QMainWindow):
             f'of={self.device}_image.iso',
             'status=progress'
         ]
+        # self.umount_device_func()
         self.process.start(program, arguments)
         print('dd is started in background')
 
@@ -91,6 +95,9 @@ class MyWin(QtWidgets.QMainWindow):
             f'/dev/{self.device}'
         ]
         self.process.start(program, arguments)
+        self.ui.pushButton_start.setEnabled(True)
+        self.ui.pushButton_start.setStyleSheet("background-color: rgb(143, 240, 164);")
+        self.ui.pushButton_umount.setStyleSheet("background-color: none;")
         # res = subprocess.run(['pkexec', 'umount', f'/dev/{self.device}'])
         # print(f"Result {res.returncode}")
         # print(f"ERR: {res.stderr}")

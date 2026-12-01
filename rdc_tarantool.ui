@@ -90,7 +90,7 @@
      </rect>
     </property>
     <property name="styleSheet">
-     <string notr="true">background-color: rgb(87, 227, 137);</string>
+     <string notr="true"/>
     </property>
     <property name="text">
      <string>START</string>
@@ -124,6 +124,9 @@
       <bold>true</bold>
      </font>
     </property>
+    <property name="styleSheet">
+     <string notr="true">color: rgb(224, 27, 36);</string>
+    </property>
     <property name="text">
      <string/>
     </property>
@@ -135,7 +138,7 @@
     <property name="geometry">
      <rect>
       <x>40</x>
-      <y>355</y>
+      <y>340</y>
       <width>521</width>
       <height>31</height>
      </rect>
@@ -155,6 +158,9 @@
       <width>221</width>
       <height>51</height>
      </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true"/>
     </property>
     <property name="text">
      <string>unmount device</string>
