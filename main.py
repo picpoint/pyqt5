@@ -50,7 +50,7 @@ class MyWin(QtWidgets.QMainWindow):
         # print(self.device)
         self.ui.label1.setText("Attention!")
         self.ui.label2.setText("The device must be unmounted before an image is created.")
-        self.ui.pushButton_umount.setStyleSheet("background-color: rgb(241, 111, 111); border: 2px solid rgb(192, 28, 40); color: white;")       
+        self.ui.pushButton_umount.setStyleSheet("background-color: rgb(241, 111, 111); border: 2px solid rgb(192, 28, 40); border-radius: 7px; color: white;")       
         
 
     
