@@ -4,7 +4,7 @@ import subprocess
 from datetime import datetime
 from rdc_tarantool import *
 from PyQt5 import QtWidgets
-from PyQt5.QtCore import QProcess
+from PyQt5.QtCore import QProcess, QByteArray
 os.environ.pop("GTK_PATH", None)
 os.environ.pop("GIO_MODULE_DIR", None)
 
@@ -32,8 +32,7 @@ class MyWin(QtWidgets.QMainWindow):
    
     def show_devices_func(self):
         self.ui.listWidget.clear()
-        show_dev = subprocess.run(["lsblk", "-o", "NAME,SIZE,TYPE,MOUNTPOINTS"], capture_output=True, text=True)
-        # print(show_dev.stdout)
+        show_dev = subprocess.run(["lsblk", "-o", "NAME,SIZE,TYPE,MOUNTPOINTS"], capture_output=True, text=True)        
         lst_devs = show_dev.stdout.splitlines()
         for dv in lst_devs:
             self.ui.listWidget.addItem(dv)
@@ -48,7 +47,7 @@ class MyWin(QtWidgets.QMainWindow):
         for i in raw_str:
             if i.isalnum():
                 self.device += i
-        print(self.device)
+        # print(self.device)
         self.ui.label1.setText("Attention!")
         self.ui.label2.setText("The device must be unmounted before an image is created.")
         self.ui.pushButton_umount.setStyleSheet("background-color: rgb(241, 111, 111); border: 2px solid rgb(192, 28, 40); color: white;")       
@@ -58,6 +57,7 @@ class MyWin(QtWidgets.QMainWindow):
     def make_iso_func(self):
         self.process = QProcess(self)
         self.process.finished.connect(self.on_dd_finished)
+        self.process.readyReadStandardError.connect(self.on_dd_progress)
         program = 'sudo'
         arguments = [
             'dd',
@@ -65,26 +65,34 @@ class MyWin(QtWidgets.QMainWindow):
             f'of={self.device}_image.iso',
             'status=progress'
         ]
-        # self.umount_device_func()
+        self.ui.statusbar.clearMessage()
+        self.ui.statusbar.showMessage("Copy in progress!")
         self.process.start(program, arguments)
-        print('dd is started in background')
+        print('rdc is started in background')
 
-        # device = self.item_select_func(self)
-        # dd if=/dev/cdrom of=image.iso
-        # result = subprocess.run(['sudo', 'dd', f'if=/dev/{self.device}', f'of={self.device}_image.iso', 'status=progress'], capture_output=True, text=True, check=True)                
-        # print(f"Code of return: {result.returncode}")
-        # print(f"Result {result.stdout}")
-        # print(f"ERR: {result.stderr}")
+
+    def on_dd_progress(self):
+        raw_data = self.process.readAllStandardError().data()
+        text = raw_data.decode('utf-8', errors='ignore')
+        lines = text.replace('\r', '\n').strip().split('\n')
+        if lines:
+            last_line = lines[-1]
+            self.ui.statusbar.showMessage(f"Progress: {last_line}")
+        else:
+            self.ui.statusbar.showMessage(f"Progress is OK!")
+
+        
 
     def on_dd_finished(self, exit_code, exit_status):
-        print(f"dd is fiinished {exit_code}")
+        print(f"rdc is fiinished {exit_code}")
+        self.on_dd_progress()
         stdout = self.process.readAllStandardOutput().data().decode()
-        stderr = self.process.readAllStandardError().data().decode()
+        stderr = self.process.readAllStandardError().data().decode('utf-8', errors='ignore')
 
         if exit_code == 0:
             print(f"programm is OK: {stdout}")
         else:
-            print(f"dd is ERR: {stderr}")
+            print(f"rdc is ERR: {stderr}")
 
 
     def umount_device_func(self):
@@ -98,9 +106,7 @@ class MyWin(QtWidgets.QMainWindow):
         self.ui.pushButton_start.setEnabled(True)
         self.ui.pushButton_start.setStyleSheet("background-color: rgb(143, 240, 164);")
         self.ui.pushButton_umount.setStyleSheet("background-color: none;")
-        # res = subprocess.run(['pkexec', 'umount', f'/dev/{self.device}'])
-        # print(f"Result {res.returncode}")
-        # print(f"ERR: {res.stderr}")
+        
 
    
     def exit_func(self):
